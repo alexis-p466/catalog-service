@@ -80,4 +80,19 @@ class BookRepositoryJdbcTests {
     assertThatThrownBy(() -> books.save(stale))
         .isInstanceOf(OptimisticLockingFailureException.class);
   }
+
+  @Test
+  void unattributedWriteUsesFallback() {
+    var saved = books.save(ice);
+    assertThat(saved.createdBy()).isEqualTo("unknown");
+    assertThat(saved.lastModifiedBy()).isEqualTo("unknown");
+  }
+
+  @Test
+  @org.springframework.security.test.context.support.WithMockUser("john")
+  void recordsAuthenticatedWriter() {
+    var saved = books.save(ice);
+    assertThat(saved.createdBy()).isEqualTo("john");
+    assertThat(saved.lastModifiedBy()).isEqualTo("john");
+  }
 }

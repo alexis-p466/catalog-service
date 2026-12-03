@@ -43,7 +43,8 @@ public class BookController {
   @PutMapping("{isbn}")
   public ResponseEntity<Book> put(@PathVariable String isbn, @Valid @RequestBody Book book) {
     if (!isbn.equals(book.isbn())) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The path ISBN must match the book ISBN.");
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "The path ISBN must match the book ISBN.");
     }
     var result = bookService.editBookDetails(book);
     return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)

@@ -17,9 +17,11 @@ public record Book(
     String publisher,
     @CreatedDate Instant createdDate,
     @LastModifiedDate Instant lastModifiedDate,
+    @CreatedBy String createdBy,
+    @LastModifiedBy String lastModifiedBy,
     @Version Integer version) {
   public static Book of(String isbn, String title, String author, Double price, String publisher) {
-    return new Book(null, isbn, title, author, price, publisher, null, null, null);
+    return new Book(null, isbn, title, author, price, publisher, null, null, null, null, null);
   }
 
   public Book withDetails(Book input) {
@@ -32,6 +34,8 @@ public record Book(
         input.publisher,
         createdDate,
         lastModifiedDate,
+        createdBy,
+        lastModifiedBy,
         version);
   }
 }

@@ -16,7 +16,8 @@ class BookJsonTests {
 
   @Test
   void testSerialize() throws Exception {
-    var book = new Book(3L, "0306406152", "Title", "Author", 9.90, "Press", now, now, 2);
+    var book =
+        new Book(3L, "0306406152", "Title", "Author", 9.90, "Press", now, now, null, null, 2);
     var content = json.write(book);
     assertThat(content).extractingJsonPathNumberValue("@.id").isEqualTo(3);
     assertThat(content).extractingJsonPathNumberValue("@.version").isEqualTo(2);
@@ -46,6 +47,7 @@ class BookJsonTests {
 """;
     assertThat(json.parse(content))
         .usingRecursiveComparison()
-        .isEqualTo(new Book(3L, "0306406152", "Title", "Author", 9.90, "Press", now, now, 2));
+        .isEqualTo(
+            new Book(3L, "0306406152", "Title", "Author", 9.90, "Press", now, now, null, null, 2));
   }
 }
