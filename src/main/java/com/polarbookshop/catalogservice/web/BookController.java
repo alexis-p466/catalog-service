@@ -19,8 +19,8 @@ public class BookController {
   }
 
   @GetMapping
-  public Iterable<Book> get() {
-    return bookService.viewBookList();
+  public Iterable<Book> get(@RequestParam(required = false) String author) {
+    return bookService.viewBookList(author);
   }
 
   @GetMapping("{isbn}")
@@ -45,7 +45,8 @@ public class BookController {
     if (!isbn.equals(book.isbn())) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Path and body ISBN must match.");
     }
-    boolean created = bookService.editBookDetails(book);
-    return ResponseEntity.status(created ? HttpStatus.CREATED : HttpStatus.OK).body(book);
+    var result = bookService.editBookDetails(book);
+    return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
+        .body(result.book());
   }
 }

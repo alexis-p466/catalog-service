@@ -1,5 +1,7 @@
 package com.polarbookshop.catalogservice.domain;
 
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,8 +14,8 @@ public class BookService {
     this.bookRepository = bookRepository;
   }
 
-  public Iterable<Book> viewBookList() {
-    return bookRepository.findAll();
+  public Iterable<Book> viewBookList(String author) {
+    return author == null ? bookRepository.findAll() : bookRepository.findAllByAuthor(author);
   }
 
   public Book viewBookDetails(String isbn) {
@@ -21,17 +23,31 @@ public class BookService {
   }
 
   public Book addBookToCatalog(Book book) {
-    if (!bookRepository.insert(book)) {
-      throw new BookAlreadyExistsException(book.isbn());
+    try {
+      return bookRepository.save(
+          Book.of(book.isbn(), book.title(), book.author(), book.price(), book.publisher()));
+    } catch (RuntimeException ex) {
+      for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+        if (cause instanceof DuplicateKeyException)
+          throw new BookAlreadyExistsException(book.isbn());
+      }
+      throw ex;
     }
-    return book;
+  }
+
+  public record EditResult(Book book, boolean created) {}
+
+  public EditResult editBookDetails(Book input) {
+    var existing = bookRepository.findByIsbn(input.isbn());
+    if (existing.isEmpty()) return new EditResult(addBookToCatalog(input), true);
+    var current = existing.get();
+    if (input.version() != null && !input.version().equals(current.version())) {
+      throw new OptimisticLockingFailureException("Book was updated. Reload it and retry.");
+    }
+    return new EditResult(bookRepository.save(current.withDetails(input)), false);
   }
 
   public void removeBookFromCatalog(String isbn) {
     bookRepository.deleteByIsbn(isbn);
-  }
-
-  public boolean editBookDetails(Book book) {
-    return bookRepository.upsert(book);
   }
 }

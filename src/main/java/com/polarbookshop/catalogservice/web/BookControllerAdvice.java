@@ -14,6 +14,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class BookControllerAdvice {
 
+  @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+  @ResponseStatus(HttpStatus.CONFLICT)
+  String conflict() {
+    return "Book was updated. Reload it and retry.";
+  }
+
   @ExceptionHandler(BookNotFoundException.class)
   @ResponseStatus(HttpStatus.NOT_FOUND) // 404
   String bookNotFoundHandler(BookNotFoundException ex) {

@@ -1,19 +1,26 @@
 package com.polarbookshop.catalogservice.demo;
 
 import com.polarbookshop.catalogservice.domain.*;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@Profile("testdata")
+@ConditionalOnProperty(name = "polar.testdata.enabled", havingValue = "true")
 public class BookDataLoader {
   private final BookRepository books;
-  public BookDataLoader(BookRepository books) { this.books = books; }
+
+  public BookDataLoader(BookRepository books) {
+    this.books = books;
+  }
+
   @EventListener(ApplicationReadyEvent.class)
+  @Transactional
   public void load() {
-    books.insert(new Book("0306406152", "Northern Lights", "Lyra Silverstar", 9.90));
-    books.insert(new Book("097522980X", "Polar Journey", "Iorek Polarson", 12.90));
+    books.deleteAll();
+    books.save(Book.of("0306406152", "Northern Lights", "Lyra Silverstar", 9.90, null));
+    books.save(Book.of("097522980X", "Polar Journey", "Iorek Polarson", 12.90, null));
   }
 }
