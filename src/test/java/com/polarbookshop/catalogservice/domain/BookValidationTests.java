@@ -22,14 +22,14 @@ class BookValidationTests {
 
   @Test
   void whenAllFieldsCorrectThenValidationSucceeds() {
-    var book = new Book("0306406152", "Title", "Author", 9.90);
+    var book = Book.of("0306406152", "Title", "Author", 9.90, null);
     Set<ConstraintViolation<Book>> violations = validator.validate(book);
     assertThat(violations).isEmpty();
   }
 
   @Test
   void whenIsbnDefinedButIncorrectThenValidationFails() {
-    var book = new Book("a234567890", "Title", "Author", 9.90);
+    var book = Book.of("a234567890", "Title", "Author", 9.90, null);
     Set<ConstraintViolation<Book>> violations = validator.validate(book);
     assertThat(violations).hasSize(1);
     assertThat(violations.iterator().next().getMessage())
@@ -38,7 +38,7 @@ class BookValidationTests {
 
   @Test
   void blankTitle() {
-    var errors = validator.validate(new Book("0306406152", " ", "Author", 1.0));
+    var errors = validator.validate(Book.of("0306406152", " ", "Author", 1.0, null));
     assertThat(errors)
         .extracting(error -> error.getPropertyPath().toString())
         .containsExactly("title");
@@ -46,7 +46,7 @@ class BookValidationTests {
 
   @Test
   void blankAuthor() {
-    var errors = validator.validate(new Book("0306406152", "Title", "", 1.0));
+    var errors = validator.validate(Book.of("0306406152", "Title", "", 1.0, null));
     assertThat(errors)
         .extracting(error -> error.getPropertyPath().toString())
         .containsExactly("author");
@@ -54,7 +54,7 @@ class BookValidationTests {
 
   @Test
   void missingPrice() {
-    var errors = validator.validate(new Book("0306406152", "Title", "Author", null));
+    var errors = validator.validate(Book.of("0306406152", "Title", "Author", null, null));
     assertThat(errors)
         .extracting(error -> error.getPropertyPath().toString())
         .containsExactly("price");
@@ -62,7 +62,7 @@ class BookValidationTests {
 
   @Test
   void zeroPrice() {
-    var errors = validator.validate(new Book("0306406152", "Title", "Author", 0.0));
+    var errors = validator.validate(Book.of("0306406152", "Title", "Author", 0.0, null));
     assertThat(errors)
         .extracting(error -> error.getPropertyPath().toString())
         .containsExactly("price");
@@ -71,12 +71,12 @@ class BookValidationTests {
   @ParameterizedTest
   @ValueSource(strings = {"097522980X", "9780306406157"})
   void acceptsValidCheckDigits(String isbn) {
-    assertThat(validator.validate(new Book(isbn, "Title", "Author", 1.0))).isEmpty();
+    assertThat(validator.validate(Book.of(isbn, "Title", "Author", 1.0, null))).isEmpty();
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"0306406153", "9780306406158"})
   void rejectsWrongCheckDigits(String isbn) {
-    assertThat(validator.validate(new Book(isbn, "Title", "Author", 1.0))).hasSize(1);
+    assertThat(validator.validate(Book.of(isbn, "Title", "Author", 1.0, null))).hasSize(1);
   }
 }

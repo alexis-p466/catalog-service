@@ -34,7 +34,7 @@ class BookControllerMvcTests {
 
   @Test
   void duplicateIsbnReturns422() throws Exception {
-    var book = new Book("0306406152", "Ice", "Lee", 9.0);
+    var book = Book.of("0306406152", "Ice", "Lee", 9.0, null);
     given(bookService.addBookToCatalog(book))
         .willThrow(new BookAlreadyExistsException(book.isbn()));
     mockMvc
@@ -54,5 +54,16 @@ class BookControllerMvcTests {
         .perform(post("/books").contentType(MediaType.APPLICATION_JSON).content("{}"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.title").exists());
+  }
+
+  @Test
+  void searchByAuthor() throws Exception {
+    given(bookService.viewBookList("Lee"))
+        .willReturn(java.util.List.of(Book.of("0306406152", "Ice", "Lee", 9.0, "North Press")));
+    mockMvc
+        .perform(get("/books").param("author", "Lee"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].author").value("Lee"));
   }
 }
