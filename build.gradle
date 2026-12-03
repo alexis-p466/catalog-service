@@ -22,3 +22,5 @@ dependencies {
 }
 
 test { useJUnitPlatform() }
+
+bootRun { systemProperty 'spring.profiles.active', 'testdata' }
