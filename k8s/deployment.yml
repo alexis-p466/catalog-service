@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app: catalog-service
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: catalog-service
+        image: catalog-service
+        ports:
+        - containerPort: 9001
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:postgresql://polar-postgres:5432/polardb_catalog
+        - name: BPL_JVM_THREAD_COUNT
+          value: '50'
+        - name: POLAR_TESTDATA_ENABLED
+          value: 'true'
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 100m
+            memory: 384Mi
+          limits:
+            memory: 768Mi
+        lifecycle:
+          preStop:
+            sleep:
+              seconds: 5
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 9001
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 9001
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 9001
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 60

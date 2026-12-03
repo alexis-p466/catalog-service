@@ -23,7 +23,7 @@ Run curl localhost:9001/books in another terminal. A fresh database returns an e
 
 - Release 1 allows a null publisher for existing rows and older instances. New instances supply it. After rollout, release 2 fills in missing publishers, adds NOT NULL and requires the field in the API.
 - GET /books?author=Lyra%20Silverstar returns books by Lyra Silverstar or an empty list.
-- Both ./gradlew bootRun and the JAR with POLAR_TESTDATA_ENABLED=true reset the catalog to two books.
+- Both ./gradlew bootRun and the JAR with POLAR_TESTDATA_ENABLED=true add missing sample books.
 - PUT returns 409 if the submitted version is stale.
 
 [Configuration demo](docs/config-demo.md) · [Practicum 2 bonus answers](docs/answers-p2.md)

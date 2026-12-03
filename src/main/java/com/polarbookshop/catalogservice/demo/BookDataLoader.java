@@ -5,22 +5,27 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @ConditionalOnProperty(name = "polar.testdata.enabled", havingValue = "true")
 public class BookDataLoader {
-  private final BookRepository books;
+  private final BookService books;
 
-  public BookDataLoader(BookRepository books) {
+  public BookDataLoader(BookService books) {
     this.books = books;
   }
 
   @EventListener(ApplicationReadyEvent.class)
-  @Transactional
   public void load() {
-    books.deleteAll();
-    books.save(Book.of("0306406152", "Northern Lights", "Lyra Silverstar", 9.90, null));
-    books.save(Book.of("097522980X", "Polar Journey", "Iorek Polarson", 12.90, null));
+    seed(Book.of("0306406152", "Northern Lights", "Lyra Silverstar", 9.90, null));
+    seed(Book.of("097522980X", "Polar Journey", "Iorek Polarson", 12.90, null));
+  }
+
+  private void seed(Book book) {
+    try {
+      books.addBookToCatalog(book);
+    } catch (BookAlreadyExistsException alreadySeeded) {
+      // Another replica or an earlier startup already added this ISBN.
+    }
   }
 }
