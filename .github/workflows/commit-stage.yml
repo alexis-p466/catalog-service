@@ -1,0 +1,27 @@
+name: Commit Stage
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew build
+      - name: Scan dependencies
+        uses: anchore/scan-action@v6
+        id: scan
+        with:
+          path: .
+          severity-cutoff: high
+          fail-build: false
+          output-format: sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif }}
