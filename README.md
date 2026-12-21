@@ -2,11 +2,21 @@
 
 [![Commit Stage](https://github.com/alexis-p466/catalog-service/actions/workflows/commit-stage.yml/badge.svg)](https://github.com/alexis-p466/catalog-service/actions/workflows/commit-stage.yml)
 
-My solo P466 catalog service stores books in PostgreSQL 17. Flyway creates the schema when the service starts.
+The catalog stores books in PostgreSQL 17. Flyway creates the schema at startup. Anyone can browse books. Adding, editing or deleting one requires an employee token from the Polar Bookshop Keycloak realm.
+
+## Practicum versions
+
+| Version | What to check |
+| --- | --- |
+| [1 · REST API](https://github.com/alexis-p466/catalog-service/tree/43d845350c4a229e52fcf7075ca16ac5a3c704e2) | The [API transcript](docs/api-demo.md) uses this in-memory version with anonymous writes. |
+| [2 · PostgreSQL](https://github.com/alexis-p466/catalog-service/tree/c24edded9d94443f0e86ded200a71abe457562d8) | The [configuration demo](docs/config-demo.md) uses the greeting property, sample data and persistent records. |
+| 3 · Current branch | See the [access checks](https://github.com/alexis-p466/polar-deployment/blob/main/docs/demo.md), the [first audit migration](https://github.com/alexis-p466/catalog-service/tree/practicum3-audit-release-1) and the [gateway](https://github.com/alexis-p466/edge-service). |
+
+The main branch publishes ghcr.io/alexis-p466/catalog-service:latest. To reproduce a transcript, use a fresh database and check out the linked version first.
 
 ## Run
 
-Use JDK 21 and a running Docker engine. From this directory:
+Use JDK 21 and a running Docker engine. Make sure port 5432 is free, then run these commands from the repository root.
 
 ```bash
 ./gradlew build
